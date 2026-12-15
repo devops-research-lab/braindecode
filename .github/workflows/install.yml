@@ -1,13 +1,14 @@
 name: Installation of Braindecode
-on: [push]
+on:
+  push: null
 jobs:
-  Install-Test-Braindecode:
+  Install-Braindecode:
     runs-on: ubuntu-latest
     defaults:
       run:
         shell: bash -l {0}
     steps:
-    - name: Checking out repository 
+    - name: Checking out repository
       uses: actions/checkout@v2
     - name: Setting up conda braindecode environment
       uses: conda-incubator/setup-miniconda@v2
@@ -16,18 +17,22 @@ jobs:
         python-version: 3.7
         activate-environment: braindecode
         auto-activate-base: false
-    # Show Conda Versions and Braindecode Versions
     - run: conda --version
     - run: conda info --envs
     - run: which python
     - run: python -c "import braindecode; print(braindecode.__version__)"
-    # Install MOABB as well
     - name: Install MOABB
       run: pip install moabb
     - name: Install Braindecode from current checkout
       run: pip install -e .
-    - name: Install codecov etc.
-      run: pip install --upgrade pytest pytest-cov codecov
-    - name: Run Tests
-      run: pytest --cov=braindecode test/
-
+  Test-Braindecode:
+    needs: Install-Braindecode
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash -l {0}
+    steps:
+    - run: ls -ahl
+    - run: pwd
+    - run: pip install --upgrade pytest pytest-cov codecov
+    - run: pytest --cov=braindecode test/
